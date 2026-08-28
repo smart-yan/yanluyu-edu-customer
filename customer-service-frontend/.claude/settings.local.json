@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(PYTHONPATH=/e/python/sz260331_ecommerce/customer-service-backend /e/python/sz260331_ecommerce/customer-service-backend/.venv/Scripts/python.exe loader.py)"
+    ]
+  }
+}

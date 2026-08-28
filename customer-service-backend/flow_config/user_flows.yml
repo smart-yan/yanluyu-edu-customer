@@ -1,0 +1,194 @@
+slots:
+  course_keyword:
+    type: text
+    label: 课程关键词
+    description: 用户想查询的课程名称关键词
+
+  series_id:
+    type: text
+    label: 课程ID
+    description: 课程系列的唯一标识
+
+  course_summary:
+    type: text
+    label: 课程摘要
+    description: 课程查询结果摘要
+
+  enrollment_summary:
+    type: text
+    label: 报名摘要
+    description: 报名与学习进度摘要
+
+  order_number:
+    type: text
+    label: 订单ID
+    description: 用户的订单ID（数字）
+
+  order_status:
+    type: text
+    label: 订单状态
+    description: 订单当前状态
+
+  order_summary:
+    type: text
+    label: 订单摘要
+    description: 订单摘要信息
+
+  cohort_id:
+    type: text
+    label: 班次ID
+    description: 班次的唯一标识
+
+  cohort_progress_summary:
+    type: text
+    label: 班次进度摘要
+    description: 班次学习进度摘要
+
+flows:
+  onboarding:
+    name: 欢迎引导
+    description: 在聊天窗口初次打开时欢迎用户，并介绍助手可处理的教育服务。这个 flow 通常由系统主动触发。
+    steps:
+      - id: start
+        type: start
+        next: respond
+
+      - id: respond
+        type: action
+        action: action_response
+        args:
+          text: "你好，这里是 Atguigu 教育助手。我可以帮你查询课程班次、报名与学习进度，以及订单退费信息。"
+        next: end
+
+      - id: end
+        type: end
+        next: [ ]
+
+  course_inquiry:
+    name: 课程查询
+    description: 帮用户查询课程系列与可报班次，支持按课程名称关键词搜索。
+    steps:
+      - id: start
+        type: start
+        next: lookup_course
+
+      - id: lookup_course
+        type: action
+        action: action_lookup_course
+        next: show_course
+
+      - id: show_course
+        type: action
+        action: action_response
+        args:
+          text: "{{ slots.course_summary }}"
+        next: end
+
+      - id: end
+        type: end
+        next: [ ]
+
+  enrollment_inquiry:
+    name: 报名与学习进度查询
+    description: 帮用户查询已报名的班次、学习概况和最近学习记录。
+    steps:
+      - id: start
+        type: start
+        next: lookup_enrollment
+
+      - id: lookup_enrollment
+        type: action
+        action: action_lookup_enrollment
+        next: show_enrollment
+
+      - id: show_enrollment
+        type: action
+        action: action_response
+        args:
+          text: "{{ slots.enrollment_summary }}"
+        next: end
+
+      - id: end
+        type: end
+        next: [ ]
+
+  order_inquiry:
+    name: 订单查询
+    description: 帮用户查询教育订单的状态、金额与退费情况。
+    steps:
+      - id: start
+        type: start
+        next: ask_order_number
+
+      - id: ask_order_number
+        type: collect
+        slot_name: order_number
+        response:
+          text: "请告诉我你的订单 ID（数字）。"
+        next: lookup_order
+
+      - id: lookup_order
+        type: action
+        action: action_lookup_order
+        next: show_order
+
+      - id: show_order
+        type: action
+        action: action_response
+        args:
+          text: "订单{{ slots.order_number }}当前状态：{{ slots.order_status }}。{{ slots.order_summary }}"
+        next: end
+
+      - id: end
+        type: end
+        next: [ ]
+
+  cohort_progress_inquiry:
+    name: 班次学习进度查询
+    description: 帮用户查询某个已报名班次的学习进度（考勤、视频、作业、考试）。
+    steps:
+      - id: start
+        type: start
+        next: ask_cohort_id
+
+      - id: ask_cohort_id
+        type: collect
+        slot_name: cohort_id
+        response:
+          text: "请告诉我你要查询的班次 ID。"
+        next: lookup_progress
+
+      - id: lookup_progress
+        type: action
+        action: action_lookup_cohort_progress
+        next: show_progress
+
+      - id: show_progress
+        type: action
+        action: action_response
+        args:
+          text: "{{ slots.cohort_progress_summary }}"
+        next: end
+
+      - id: end
+        type: end
+        next: [ ]
+
+  human_handoff:
+    name: 人工客服
+    description: 将当前对话转交给人工客服处理。
+    steps:
+      - id: start
+        type: start
+        next: respond
+
+      - id: respond
+        type: action
+        action: action_response
+        args:
+          text: "好的，我来为你转接人工客服，请稍等。"
+        next: end
+
+      - id: end
+        type: end
+        next: [ ]
